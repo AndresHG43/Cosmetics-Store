@@ -8,9 +8,9 @@ spring:
     mapper:
       allow-coercion-of-scalars: false
   datasource:
-    url: jdbc:postgresql://localhost:5432/cosmetic_store
-    username: bGxVuYaRVxmsyyL
-    password: vZ6&C%28X$8KvBY
+    url: jdbc:postgresql://localhost:5432/databasename
+    username: userdb
+    password: passworddb
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -28,4 +28,4 @@ jwt:
   refresh-expiration: 86400000
 
 app:
-  cors: http://localhost:4200,http://0.0.0.0:4200
+  cors: http://localhost:1234

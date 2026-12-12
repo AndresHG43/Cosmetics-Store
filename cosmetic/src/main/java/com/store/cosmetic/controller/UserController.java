@@ -13,6 +13,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -25,6 +26,7 @@ public class UserController {
         this.userService = userService;
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<UserResponse>> create(@Valid @RequestBody UserCreateRequest request) {
         UserResponse response = userService.create(request);
@@ -32,11 +34,13 @@ public class UserController {
                 .body(ApiResponse.ok("User created successfully", response));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<UserResponse>> getById(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.ok(userService.getById(id)));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<PageResponse<UserResponse>>> getAll(
             @RequestParam(required = false) String search,
@@ -44,6 +48,7 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.ok(userService.getAll(search, pageable)));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<UserResponse>> update(
             @PathVariable Long id,
@@ -51,6 +56,7 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.ok("User updated successfully", userService.update(id, request)));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
         userService.delete(id);

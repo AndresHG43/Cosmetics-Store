@@ -12,6 +12,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -29,6 +30,7 @@ public class AnalyticsController {
         this.analyticsService = analyticsService;
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @GetMapping(value = "/sales", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<SalesAnalyticsResponse>> getSalesAnalytics(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
@@ -37,6 +39,7 @@ public class AnalyticsController {
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @GetMapping(value = "/top-products", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<PageResponse<TopProductResponse>>> getTopProducts(
             @PageableDefault(page = 0, size = 10) Pageable pageable) {
@@ -44,6 +47,7 @@ public class AnalyticsController {
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
 
+    @PreAuthorize("hasAnyRole('ROOT', 'ADMIN')")
     @GetMapping(value = "/inventory", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse<InventoryAnalyticsResponse>> getInventoryAnalytics() {
         InventoryAnalyticsResponse response = analyticsService.getInventoryAnalytics();

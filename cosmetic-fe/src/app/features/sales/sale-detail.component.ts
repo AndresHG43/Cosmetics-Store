@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SaleService } from '../../core/services/sale.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Sale, StatusEntity } from '../../core/models/api.models';
 
 @Component({
@@ -15,7 +16,7 @@ import { Sale, StatusEntity } from '../../core/models/api.models';
         <a routerLink="/sales" class="text-sm text-[#7E726B] hover:text-[#362D29]">
           &larr; Volver a Ventas
         </a>
-        @if (sale()) {
+        @if (sale() && authService.hasPermission('sales', 'delete')) {
           <div class="flex items-center gap-2">
             <button
               (click)="onDelete()"
@@ -66,27 +67,29 @@ import { Sale, StatusEntity } from '../../core/models/api.models';
               </div>
 
               <!-- Update Status Section -->
-              <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                <label for="saleStatusSelect" class="text-xs font-medium text-[#7E726B]">Cambiar Estado:</label>
-                <div class="flex items-center gap-2">
-                  <select
-                    id="saleStatusSelect"
-                    [(ngModel)]="selectedStatusId"
-                    class="px-3 py-1.5 bg-white border border-[#E8E2DC] rounded-lg text-xs font-medium text-[#362D29] focus:outline-none focus:ring-1 focus:ring-[#A52A2A]"
-                  >
-                    @for (st of statuses(); track st.id) {
-                      <option [value]="st.id">{{ st.status }}</option>
-                    }
-                  </select>
-                  <button
-                    (click)="onUpdateStatus()"
-                    [disabled]="isUpdatingStatus() || selectedStatusId === currentStatusId()"
-                    class="px-3.5 py-1.5 bg-[#A52A2A] hover:bg-[#8B2323] text-white text-xs font-medium rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-                  >
-                    {{ isUpdatingStatus() ? 'Guardando...' : 'Actualizar' }}
-                  </button>
+              @if (authService.hasPermission('sales', 'update')) {
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                  <label for="saleStatusSelect" class="text-xs font-medium text-[#7E726B]">Cambiar Estado:</label>
+                  <div class="flex items-center gap-2">
+                    <select
+                      id="saleStatusSelect"
+                      [(ngModel)]="selectedStatusId"
+                      class="px-3 py-1.5 bg-white border border-[#E8E2DC] rounded-lg text-xs font-medium text-[#362D29] focus:outline-none focus:ring-1 focus:ring-[#A52A2A]"
+                    >
+                      @for (st of statuses(); track st.id) {
+                        <option [value]="st.id">{{ st.status }}</option>
+                      }
+                    </select>
+                    <button
+                      (click)="onUpdateStatus()"
+                      [disabled]="isUpdatingStatus() || selectedStatusId === currentStatusId()"
+                      class="px-3.5 py-1.5 bg-[#A52A2A] hover:bg-[#8B2323] text-white text-xs font-medium rounded-lg disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      {{ isUpdatingStatus() ? 'Guardando...' : 'Actualizar' }}
+                    </button>
+                  </div>
                 </div>
-              </div>
+              }
             </div>
           </div>
 
@@ -147,6 +150,7 @@ export class SaleDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private saleService = inject(SaleService);
+  authService = inject(AuthService);
 
   sale = signal<Sale | null>(null);
   statuses = signal<StatusEntity[]>([]);

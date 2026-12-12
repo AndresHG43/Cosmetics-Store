@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { forkJoin, of, Subject, Subscription } from 'rxjs';
 import { catchError, map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ProductService } from '../../core/services/product.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Product } from '../../core/models/api.models';
 
 @Component({
@@ -19,10 +20,12 @@ import { Product } from '../../core/models/api.models';
           <h2 class="text-2xl font-serif font-bold text-[#A52A2A]">Catálogo de Productos</h2>
           <p class="text-sm text-[#7E726B]">Inventario, precios y existencias disponibles</p>
         </div>
-        <a routerLink="/products/new"
-          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#A52A2A] hover:bg-[#8B2323] text-white text-sm font-medium rounded-lg shadow-sm transition-colors">
-          <span>+</span> Nuevo Producto
-        </a>
+        @if (authService.hasPermission('products', 'create')) {
+          <a routerLink="/products/new"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#A52A2A] hover:bg-[#8B2323] text-white text-sm font-medium rounded-lg shadow-sm transition-colors">
+            <span>+</span> Nuevo Producto
+          </a>
+        }
       </div>
 
       <!-- Search and Filter Bar -->
@@ -122,14 +125,18 @@ import { Product } from '../../core/models/api.models';
                         <a [routerLink]="['/products', product.id]" class="text-xs text-[#7E726B] hover:text-[#362D29] font-medium">
                           Detalle
                         </a>
-                        <span class="text-[#E8E2DC]">|</span>
-                        <a [routerLink]="['/products/edit', product.id]" class="text-xs text-[#A52A2A] hover:underline font-medium">
-                          Editar
-                        </a>
-                        <span class="text-[#E8E2DC]">|</span>
-                        <button (click)="confirmDelete(product)" class="text-xs text-rose-600 hover:text-rose-800 font-medium cursor-pointer">
-                          Eliminar
-                        </button>
+                        @if (authService.hasPermission('products', 'update')) {
+                          <span class="text-[#E8E2DC]">|</span>
+                          <a [routerLink]="['/products/edit', product.id]" class="text-xs text-[#A52A2A] hover:underline font-medium">
+                            Editar
+                          </a>
+                        }
+                        @if (authService.hasPermission('products', 'delete')) {
+                          <span class="text-[#E8E2DC]">|</span>
+                          <button (click)="confirmDelete(product)" class="text-xs text-rose-600 hover:text-rose-800 font-medium cursor-pointer">
+                            Eliminar
+                          </button>
+                        }
                       </div>
                     </td>
                   </tr>
@@ -169,6 +176,7 @@ import { Product } from '../../core/models/api.models';
 })
 export class ProductListComponent implements OnInit, OnDestroy {
   private productService = inject(ProductService);
+  authService = inject(AuthService);
 
   products = signal<Product[]>([]);
   isLoading = signal(true);

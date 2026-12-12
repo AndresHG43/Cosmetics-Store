@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SaleService } from '../../core/services/sale.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Sale, StatusEntity } from '../../core/models/api.models';
 
 @Component({
@@ -69,13 +70,15 @@ import { Sale, StatusEntity } from '../../core/models/api.models';
                         <a [routerLink]="['/sales', sale.id]" class="text-xs text-[#7E726B] hover:text-[#362D29] font-medium">
                           Detalle
                         </a>
-                        <span class="text-[#E8E2DC]">|</span>
-                        <button
-                          (click)="deleteSale(sale)"
-                          class="text-xs text-rose-600 hover:text-rose-800 font-medium cursor-pointer"
-                        >
-                          Eliminar
-                        </button>
+                        @if (authService.hasPermission('sales', 'delete')) {
+                          <span class="text-[#E8E2DC]">|</span>
+                          <button
+                            (click)="deleteSale(sale)"
+                            class="text-xs text-rose-600 hover:text-rose-800 font-medium cursor-pointer"
+                          >
+                            Eliminar
+                          </button>
+                        }
                       </div>
                     </td>
                   </tr>
@@ -115,6 +118,7 @@ import { Sale, StatusEntity } from '../../core/models/api.models';
 })
 export class SaleListComponent implements OnInit {
   private saleService = inject(SaleService);
+  authService = inject(AuthService);
 
   sales = signal<Sale[]>([]);
   isLoading = signal(true);

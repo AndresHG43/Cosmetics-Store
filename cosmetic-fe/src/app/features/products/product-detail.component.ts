@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Product } from '../../core/models/api.models';
 
 @Component({
@@ -14,16 +15,20 @@ import { Product } from '../../core/models/api.models';
         <a routerLink="/products" class="text-sm text-[#7E726B] hover:text-[#362D29]">
           &larr; Volver al catálogo
         </a>
-        @if (product()) {
+        @if (product() && (authService.hasPermission('products', 'update') || authService.hasPermission('products', 'delete'))) {
           <div class="flex items-center gap-2">
-            <a [routerLink]="['/products/edit', product()?.id]"
-               class="px-3.5 py-1.5 bg-white border border-[#E8E2DC] text-xs font-medium text-[#362D29] hover:bg-[#FAF8F6] rounded-lg transition-colors">
-              Editar
-            </a>
-            <button (click)="onDelete()"
-                    class="px-3.5 py-1.5 bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer">
-              Eliminar
-            </button>
+            @if (authService.hasPermission('products', 'update')) {
+              <a [routerLink]="['/products/edit', product()?.id]"
+                 class="px-3.5 py-1.5 bg-white border border-[#E8E2DC] text-xs font-medium text-[#362D29] hover:bg-[#FAF8F6] rounded-lg transition-colors">
+                Editar
+              </a>
+            }
+            @if (authService.hasPermission('products', 'delete')) {
+              <button (click)="onDelete()"
+                      class="px-3.5 py-1.5 bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700 hover:bg-rose-100 rounded-lg transition-colors cursor-pointer">
+                Eliminar
+              </button>
+            }
           </div>
         }
       </div>
@@ -73,6 +78,7 @@ export class ProductDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private productService = inject(ProductService);
+  authService = inject(AuthService);
 
   product = signal<Product | null>(null);
   isLoading = signal(true);

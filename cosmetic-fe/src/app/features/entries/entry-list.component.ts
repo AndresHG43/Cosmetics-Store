@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { EntryService } from '../../core/services/entry.service';
+import { AuthService } from '../../core/services/auth.service';
 import { Entry, StatusEntity } from '../../core/models/api.models';
 
 @Component({
@@ -81,13 +82,15 @@ import { Entry, StatusEntity } from '../../core/models/api.models';
                         <a [routerLink]="['/entries', entry.id]" class="text-xs text-[#7E726B] hover:text-[#362D29] font-medium">
                           Detalle
                         </a>
-                        <span class="text-[#E8E2DC]">|</span>
-                        <button
-                          (click)="deleteEntry(entry)"
-                          class="text-xs text-rose-600 hover:text-rose-800 font-medium cursor-pointer"
-                        >
-                          Eliminar
-                        </button>
+                        @if (authService.hasPermission('entries', 'delete')) {
+                          <span class="text-[#E8E2DC]">|</span>
+                          <button
+                            (click)="deleteEntry(entry)"
+                            class="text-xs text-rose-600 hover:text-rose-800 font-medium cursor-pointer"
+                          >
+                            Eliminar
+                          </button>
+                        }
                       </div>
                     </td>
                   </tr>
@@ -127,6 +130,7 @@ import { Entry, StatusEntity } from '../../core/models/api.models';
 })
 export class EntryListComponent implements OnInit {
   private entryService = inject(EntryService);
+  authService = inject(AuthService);
 
   entries = signal<Entry[]>([]);
   isLoading = signal(true);

@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { AuthLayoutComponent } from './layout/auth-layout.component';
 import { MainLayoutComponent } from './layout/main-layout.component';
-import { authGuard, adminGuard } from './core/guards/auth.guard';
+import { authGuard, adminGuard, rootGuard, permissionGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   // Auth routes
@@ -29,6 +29,7 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
+        canActivate: [adminGuard],
         loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent)
       },
       {
@@ -40,10 +41,12 @@ export const routes: Routes = [
           },
           {
             path: 'new',
+            canActivate: [permissionGuard('products', 'create')],
             loadComponent: () => import('./features/products/product-form.component').then(m => m.ProductFormComponent)
           },
           {
             path: 'edit/:id',
+            canActivate: [permissionGuard('products', 'update')],
             loadComponent: () => import('./features/products/product-form.component').then(m => m.ProductFormComponent)
           },
           {
@@ -110,7 +113,7 @@ export const routes: Routes = [
       },
       {
         path: 'roles',
-        canActivate: [adminGuard],
+        canActivate: [rootGuard],
         loadComponent: () => import('./features/roles/role-list.component').then(m => m.RoleListComponent)
       }
     ]

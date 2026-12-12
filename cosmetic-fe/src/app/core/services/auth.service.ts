@@ -4,6 +4,32 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse, AuthLoginRequest, AuthResponse, User } from '../models/api.models';
 
+export type PermissionResource = 'dashboard' | 'products' | 'entries' | 'sales' | 'users' | 'roles';
+export type PermissionAction = 'create' | 'read' | 'read_one' | 'read_stock' | 'update' | 'delete';
+
+const ROLE_PERMISSIONS: Record<string, Partial<Record<PermissionResource, PermissionAction[]>>> = {
+  USER: {
+    products: ['read', 'read_one', 'read_stock'],
+    entries: ['create', 'read', 'read_one'],
+    sales: ['create', 'read', 'read_one']
+  },
+  ADMIN: {
+    dashboard: ['create', 'read', 'read_one', 'update', 'delete'],
+    products: ['create', 'read', 'read_one', 'read_stock', 'update', 'delete'],
+    entries: ['create', 'read', 'read_one', 'update', 'delete'],
+    sales: ['create', 'read', 'read_one', 'update', 'delete'],
+    users: ['create', 'read', 'read_one', 'update', 'delete']
+  },
+  ROOT: {
+    dashboard: ['create', 'read', 'read_one', 'update', 'delete'],
+    products: ['create', 'read', 'read_one', 'read_stock', 'update', 'delete'],
+    entries: ['create', 'read', 'read_one', 'update', 'delete'],
+    sales: ['create', 'read', 'read_one', 'update', 'delete'],
+    users: ['create', 'read', 'read_one', 'update', 'delete'],
+    roles: ['create', 'read', 'read_one', 'update', 'delete']
+  }
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -20,9 +46,13 @@ export class AuthService {
   readonly isAuthenticated = computed(() => !!this.tokenSignal());
   readonly currentUser = computed(() => this.currentUserSignal());
   readonly userRoles = computed(() => this.currentUserSignal()?.roles?.map(r => r.name) || []);
+  readonly normalizedRoles = computed(() =>
+    this.userRoles().map(r => r.toUpperCase().replace(/^ROLE_/, ''))
+  );
+  readonly isRoot = computed(() => this.normalizedRoles().includes('ROOT'));
   readonly isAdmin = computed(() => {
-    const roles = this.userRoles();
-    return roles.includes('ROLE_ADMIN') || roles.includes('ROLE_ROOT') || roles.includes('ADMIN') || roles.includes('ROOT');
+    const roles = this.normalizedRoles();
+    return roles.includes('ADMIN') || roles.includes('ROOT');
   });
 
   constructor(private http: HttpClient) {}
@@ -60,6 +90,14 @@ export class AuthService {
 
   getToken(): string | null {
     return this.tokenSignal();
+  }
+
+  hasPermission(resource: PermissionResource, action: PermissionAction): boolean {
+    const roles = this.normalizedRoles();
+    return roles.some(role => {
+      const perms = ROLE_PERMISSIONS[role];
+      return perms?.[resource]?.includes(action) ?? false;
+    });
   }
 
   private setSession(auth: AuthResponse): void {

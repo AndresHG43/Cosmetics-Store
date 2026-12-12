@@ -135,14 +135,17 @@ public class UserServiceImpl implements UserService {
             List<Predicate> predicates = new ArrayList<>();
             if (search == null || search.isBlank()) {
                 predicates.add(cb.equal(root.get("active"), true));
-                return cb.or(predicates.toArray(new Predicate[0]));
+                return cb.and(predicates.toArray(new Predicate[0]));
             }
 
             predicates.add(cb.equal(root.get("active"), true));
-            predicates.add(NormalizeSpecification.normalizedContains(root.get("name"), search, cb));
-            predicates.add(NormalizeSpecification.normalizedContains(root.get("lastname"), search, cb));
-            predicates.add(NormalizeSpecification.normalizedContains(root.get("email"), search, cb));
-            return cb.or(predicates.toArray(new Predicate[0]));
+
+            Predicate namePred = NormalizeSpecification.normalizedContains(root.get("name"), search, cb);
+            Predicate lastNamePred = NormalizeSpecification.normalizedContains(root.get("lastname"), search, cb);
+            Predicate emailPred = NormalizeSpecification.normalizedContains(root.get("email"), search, cb);
+            predicates.add(cb.or(namePred, lastNamePred, emailPred));
+
+            return cb.and(predicates.toArray(new Predicate[0]));
         };
     }
 }

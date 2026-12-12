@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -104,12 +105,7 @@ public class ProductServiceImpl implements ProductService {
     private Specification<Product> buildSpec(String search, Boolean active) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-            if (active != null) {
-                predicates.add(cb.equal(root.get("active"), active));
-            }
-            else {
-                predicates.add(cb.equal(root.get("active"), true));
-            }
+            predicates.add(cb.equal(root.get("active"), Objects.requireNonNullElse(active, true)));
             if (search != null && !search.isBlank()) {
                 Predicate namePred = NormalizeSpecification.normalizedContains(root.get("name"), search, cb);
                 Predicate descPred = NormalizeSpecification.normalizedContains(root.get("description"), search, cb);

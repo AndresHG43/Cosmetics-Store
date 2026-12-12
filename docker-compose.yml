@@ -18,17 +18,17 @@ services:
         ipv4_address: 192.168.5.2
 
   # Node->Angular Service
-  # node:
-  #   container_name: node-container
-  #   build:
-  #       context: ./fe-cosmetic
-  #       dockerfile: Dockerfile
-  #   volumes:
-  #     - ./fe-cosmetic:/app
-  #   #   - /app/node_modules
-  #   #   - /app/.next
-  #   ports:
-  #       - "4200:4200"
+  node:
+    container_name: node-container
+    build:
+      context: ./cosmetic-fe
+      dockerfile: Dockerfile
+    volumes:
+      - ./cosmetic-fe:/app
+     #   - /app/node_modules
+     #   - /app/.next
+    ports:
+      - "4200:4200"
 
   # cosmetic:
   #   container_name: cosmetic_store-container

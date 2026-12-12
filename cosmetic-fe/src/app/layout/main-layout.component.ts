@@ -21,10 +21,12 @@ import { AuthService } from '../core/services/auth.service';
 
           <!-- Nav Links -->
           <nav class="p-4 space-y-1.5 font-medium text-sm">
-            <a routerLink="/dashboard" routerLinkActive="bg-[#A52A2A]/10 text-[#A52A2A] font-semibold"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#362D29] hover:bg-[#F9F7F5] transition-colors">
-              <span class="text-lg">📊</span> Dashboard
-            </a>
+            @if (authService.isAdmin()) {
+              <a routerLink="/dashboard" routerLinkActive="bg-[#A52A2A]/10 text-[#A52A2A] font-semibold"
+                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#362D29] hover:bg-[#F9F7F5] transition-colors">
+                <span class="text-lg">📊</span> Dashboard
+              </a>
+            }
             <a routerLink="/products" routerLinkActive="bg-[#A52A2A]/10 text-[#A52A2A] font-semibold"
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#362D29] hover:bg-[#F9F7F5] transition-colors">
               <span class="text-lg">💄</span> Catálogo de Productos
@@ -46,10 +48,12 @@ import { AuthService } from '../core/services/auth.service';
                  class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#362D29] hover:bg-[#F9F7F5] transition-colors">
                 <span class="text-lg">👥</span> Usuarios
               </a>
-              <a routerLink="/roles" routerLinkActive="bg-[#A52A2A]/10 text-[#A52A2A] font-semibold"
-                 class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#362D29] hover:bg-[#F9F7F5] transition-colors">
-                <span class="text-lg">🛡️</span> Roles & Permisos
-              </a>
+              @if (authService.isRoot()) {
+                <a routerLink="/roles" routerLinkActive="bg-[#A52A2A]/10 text-[#A52A2A] font-semibold"
+                   class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#362D29] hover:bg-[#F9F7F5] transition-colors">
+                  <span class="text-lg">🛡️</span> Roles & Permisos
+                </a>
+              }
             }
           </nav>
         </div>
