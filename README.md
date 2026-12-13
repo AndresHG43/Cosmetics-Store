@@ -1,52 +1,80 @@
 # Cosmetic store 
 
-## Steps for execute in Linux 
-- Copy the `.env.docker.example` file to an `.env.example` file.
-- Copy the `application.example.yml` file to an `application.yml` file int `authorization/src/main/resources` route.
-- Fill the `.env.example` file with the database's credentials.
-  - It's recommended that the root password variable be different from that of the read user.
-- Create the RSA keys (PKCS#8 PEM format) for JWT encryption/signing:
-  - Generate the private key in PKCS#8 format:
-    ```bash
-    openssl genpkey -algorithm RSA -out private_key.pem -pkeyopt rsa_keygen_bits:2048
-    ```
-  - Extract the public key in X.509 format:
-    ```bash
-    openssl rsa -pubout -in private_key.pem -out public_key.pem
-    ```
-  - Copy both files (`private_key.pem` and `public_key.pem`) into `cosmetic/src/main/resources/keys/`.
-- Execute `docker compose pull` and later `docker compose up -d` commands.
-- Run the `initDataBase.sh` file with `./initDataBase.sh` command.
-- Run the `InitUserDb.sh` file with `./InitUserDb.sh` command.
-- Replace the username and password fields in the `application.yml` file for `POSTGRES_READ_USER` and `POSTGRES_READ_PASSWORD` env values.
-- Run the `executeApp.sh` file with `./executeApp.sh` command.
-- Generate a crypted password with the endpoint `generate-password` in the AuthController.
-  - Use this password in the `data.sql` file. Also add your own credentials for the first User for the App.
-- Run the `insertData.sh` file with `./insertData.sh` command.
+## Steps for Execute in Linux
 
-## Steps for execute in Windows 
-- Copy the `.env.docker.example` file to an `.env.example` file.
-- Copy the `application.example.yml` file to an `application.yml` file int `authorization/src/main/resources` route.
-- Fill the `.env.example` file with the database's credentials.
-  - It's recommended that the root password variable be different from that of the read user.
-- Execute `docker compose pull` and later `docker compose up -d` commands.
-- Create the RSA keys (PKCS#8 PEM format) for JWT encryption/signing:
-  - Generate the private key in PKCS#8 format:
-    ```cmd
-    openssl genpkey -algorithm RSA -out private_key.pem -pkeyopt rsa_keygen_bits:2048
-    ```
-  - Extract the public key in X.509 format:
-    ```cmd
-    openssl rsa -pubout -in private_key.pem -out public_key.pem
-    ```
-  - Copy both files (`private_key.pem` and `public_key.pem`) into `cosmetic/src/main/resources/keys/`.
-- Run the `initDataBase.bat` file.
-- Run the `InitUserDb.bat` file.
-- Replace the username and password fields in the `application.yml` file for `POSTGRES_READ_USER` and `POSTGRES_READ_PASSWORD` env values.
-- Run the `executeApp.bat` file.
-- Generate a crypted password with the endpoint `generate-password` in the AuthController.
-  - Use this password in the `data.sql` file. Also add your own credentials for the first User for the App.
-- Run the `insertData.bat` file.
+1. **Environment & configuration files**:
+   - Copy `.env.docker.example` to `.env` (and `.env.example` if needed) and fill in the database credentials (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`):
+     ```bash
+     cp .env.docker.example .env
+     ```
+     - It's recommended that the root password variable be different from that of the read user.
+   - Copy `application.example.yaml` to `application.yaml` in `cosmetic/src/main/resources/` and replace the username/password fields with your `POSTGRES_READ_USER` and `POSTGRES_READ_PASSWORD` values if running locally outside Docker.
+2. **Create the RSA keys (PKCS#8 PEM format) for JWT encryption/signing**:
+   - Generate the private key in PKCS#8 format:
+     ```bash
+     openssl genpkey -algorithm RSA -out private_key.pem -pkeyopt rsa_keygen_bits:2048
+     ```
+   - Extract the public key in X.509 format:
+     ```bash
+     openssl rsa -pubout -in private_key.pem -out public_key.pem
+     ```
+   - Copy both files (`private_key.pem` and `public_key.pem`) into `cosmetic/src/main/resources/keys/`.
+3. **Build the backend JAR**:
+   ```bash
+   cd cosmetic && ./gradlew bootJar && cd ..
+   ```
+4. **Build and start all services with Docker Compose**:
+   ```bash
+   docker compose pull
+   docker compose up -d --build
+   ```
+   - `postgre` starts first and passes its `pg_isready` healthcheck.
+   - `cosmetic` (backend on port `8080`) waits for `postgre` to be healthy, connects using `SPRING_DATASOURCE_URL=jdbc:postgresql://postgre:5432/${POSTGRES_DB}`, and configures CORS via `APP_CORS`.
+   - `node` (Angular + Nginx frontend on `http://localhost:4200/`) waits for both `postgre` and `cosmetic` to be healthy.
+5. **First-time database & initial user setup** (if starting with an empty database):
+   - Run `./initDataBase.sh` and `./InitUserDb.sh`.
+   - Generate an encrypted password with the `generate-password` endpoint in `AuthController` and add it to `data.sql` along with your first user's credentials.
+   - Run `./insertData.sh`.
+   - *(Optional, if running the backend directly without Docker)*: run `./executeApp.sh`.
+
+## Steps for Execute in Windows
+
+1. **Environment & configuration files**:
+   - Copy `.env.docker.example` to `.env` (and `.env.example` if needed) and fill in the database credentials (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`):
+     ```cmd
+     copy .env.docker.example .env
+     ```
+     - It's recommended that the root password variable be different from that of the read user.
+   - Copy `application.example.yaml` to `application.yaml` in `cosmetic/src/main/resources/` and replace the username/password fields with your `POSTGRES_READ_USER` and `POSTGRES_READ_PASSWORD` values if running locally outside Docker.
+2. **Create the RSA keys (PKCS#8 PEM format) for JWT encryption/signing**:
+   - Generate the private key in PKCS#8 format:
+     ```cmd
+     openssl genpkey -algorithm RSA -out private_key.pem -pkeyopt rsa_keygen_bits:2048
+     ```
+   - Extract the public key in X.509 format:
+     ```cmd
+     openssl rsa -pubout -in private_key.pem -out public_key.pem
+     ```
+   - Copy both files (`private_key.pem` and `public_key.pem`) into `cosmetic/src/main/resources/keys/`.
+3. **Build the backend JAR**:
+   ```powershell
+   cd cosmetic
+   .\gradlew.bat bootJar
+   cd ..
+   ```
+4. **Build and start all services with Docker Compose**:
+   ```powershell
+   docker compose pull
+   docker compose up -d --build
+   ```
+   - `postgre` starts first and passes its `pg_isready` healthcheck.
+   - `cosmetic` (backend on port `8080`) waits for `postgre` to be healthy, connects using `SPRING_DATASOURCE_URL=jdbc:postgresql://postgre:5432/${POSTGRES_DB}`, and configures CORS via `APP_CORS`.
+   - `node` (Angular + Nginx frontend on `http://localhost:4200/`) waits for both `postgre` and `cosmetic` to be healthy.
+5. **First-time database & initial user setup** (if starting with an empty database):
+   - Run `initDataBase.bat` and `InitUserDb.bat`.
+   - Generate an encrypted password with the `generate-password` endpoint in `AuthController` and add it to `data.sql` along with your first user's credentials.
+   - Run `insertData.bat`.
+   - *(Optional, if running the backend directly without Docker)*: run `executeApp.bat`.
 
 ## CSRF Protection
 
@@ -104,3 +132,4 @@ This API uses Spring Security's CSRF protection with a cookie-based strategy com
 
 ### Useful commands 
 - `docker compose down -v --rmi all --remove-orphans` for completly drop of the containers
+- `docker compose build --no-cache` for build from scratch the images
