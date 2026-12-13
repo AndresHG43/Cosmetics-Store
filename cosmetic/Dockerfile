@@ -1,8 +1,10 @@
-FROM amazoncorretto:25-alpine-jdk
+FROM amazoncorretto:25-alpine3.24-jdk
 
 WORKDIR /app
 
-COPY cosmetic-1.0.0.jar ./application.jar
+RUN mkdir -p /app/data
+
+COPY build/libs/cosmetic-1.0.0.jar ./application.jar
 
 EXPOSE 8080
 
