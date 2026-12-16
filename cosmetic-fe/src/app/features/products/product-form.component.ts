@@ -1,38 +1,37 @@
+import { ToastService } from '../../core/services/toast.service';
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
 
 @Component({
   selector: 'app-product-form',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="max-w-2xl mx-auto space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-2xl font-serif font-bold text-[#A52A2A]">
+          <h2 class="text-2xl font-serif font-bold text-boutique-primary">
             {{ isEditMode() ? 'Editar Producto #' + productId() : 'Registrar Nuevo Producto' }}
           </h2>
-          <p class="text-sm text-[#7E726B]">
+          <p class="text-sm text-boutique-muted">
             {{ isEditMode() ? 'Actualiza los datos del producto en el catálogo' : 'Añade un nuevo artículo cosmético al catálogo' }}
           </p>
         </div>
-        <a routerLink="/products" class="text-sm text-[#7E726B] hover:text-[#362D29]">
+        <a routerLink="/products" class="text-sm text-boutique-muted hover:text-boutique-text">
           &larr; Volver al catálogo
         </a>
       </div>
 
-      <div class="bg-white rounded-xl border border-[#E8E2DC] shadow-xs p-6 md:p-8">
+      <div class="card p-6 md:p-8">
         @if (isLoading()) {
-          <div class="py-12 text-center text-[#7E726B]">
-            <span class="inline-block w-6 h-6 border-2 border-[#A52A2A] border-t-transparent rounded-full animate-spin mb-2"></span>
+          <div class="py-12 text-center text-boutique-muted" aria-busy="true" role="status">
+            <span class="inline-block w-6 h-6 border-2 border-boutique-primary border-t-transparent rounded-full animate-spin mb-2"></span>
             <p>Cargando información del producto...</p>
           </div>
         } @else {
           @if (errorMessage()) {
-            <div class="mb-6 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+            <div role="alert" class="mb-6 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
               {{ errorMessage() }}
             </div>
           }
@@ -40,51 +39,51 @@ import { ProductService } from '../../core/services/product.service';
           <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="field-name-1">
                   Nombre del Producto *
                 </label>
-                <input
+                <input id="field-name-1"
                   type="text"
                   formControlName="name"
                   placeholder="Labial Mate Larga Duración - Tono Rubí"
-                  class="w-full px-4 py-2.5 rounded-lg border border-[#E8E2DC] bg-[#FAF8F6] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                  class="w-full px-4 py-2.5 rounded-lg border border-boutique-border bg-boutique-surface-muted text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="field-price-2">
                   Precio Unitario (\$) *
                 </label>
-                <input
+                <input id="field-price-2"
                   type="number"
                   step="0.01"
                   formControlName="price"
                   placeholder="19.99"
-                  class="w-full px-4 py-2.5 rounded-lg border border-[#E8E2DC] bg-[#FAF8F6] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                  class="w-full px-4 py-2.5 rounded-lg border border-boutique-border bg-boutique-surface-muted text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
                 />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="field-description-3">
                 Descripción & Ingredientes *
               </label>
-              <textarea
+              <textarea id="product-description"
                 rows="3"
                 formControlName="description"
                 placeholder="Descripción del acabado, textura y formulación..."
-                class="w-full px-4 py-2.5 rounded-lg border border-[#E8E2DC] bg-[#FAF8F6] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                class="w-full px-4 py-2.5 rounded-lg border border-boutique-border bg-boutique-surface-muted text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
               ></textarea>
             </div>
 
-            <div class="pt-4 border-t border-[#E8E2DC] flex items-center justify-end gap-3">
-              <a routerLink="/products" class="px-5 py-2.5 text-sm font-medium text-[#7E726B] hover:text-[#362D29]">
+            <div class="pt-4 border-t border-boutique-border flex items-center justify-end gap-3">
+              <a routerLink="/products" class="px-5 py-2.5 text-sm font-medium text-boutique-muted hover:text-boutique-text">
                 Cancelar
               </a>
               <button
                 type="submit"
-                [disabled]="productForm.invalid || isSubmitting()"
-                class="px-6 py-2.5 bg-[#A52A2A] hover:bg-[#8B2323] text-white text-sm font-medium rounded-lg shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+                [disabled]="isSubmitting()"
+                class="px-6 py-2.5 btn btn-primary text-white text-sm font-medium rounded-lg shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
               >
                 @if (isSubmitting()) {
                   Guardando...
@@ -100,6 +99,7 @@ import { ProductService } from '../../core/services/product.service';
   `
 })
 export class ProductFormComponent implements OnInit {
+  private readonly toastService = inject(ToastService);
   private fb = inject(FormBuilder);
   private productService = inject(ProductService);
   private router = inject(Router);
@@ -150,7 +150,7 @@ export class ProductFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.productForm.invalid) return;
+    if (this.productForm.invalid) { this.productForm.markAllAsTouched(); this.errorMessage.set('Revisa los campos obligatorios y corrige los errores indicados.'); return; }
 
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
@@ -167,6 +167,7 @@ export class ProductFormComponent implements OnInit {
         next: (resp) => {
           this.isSubmitting.set(false);
           if (resp.success) {
+            this.toastService.success('Producto guardado correctamente.');
             this.router.navigate(['/products']);
           } else {
             this.errorMessage.set(resp.message || 'Error al actualizar producto');
@@ -182,6 +183,7 @@ export class ProductFormComponent implements OnInit {
         next: (resp) => {
           this.isSubmitting.set(false);
           if (resp.success) {
+            this.toastService.success('Producto guardado correctamente.');
             this.router.navigate(['/products']);
           } else {
             this.errorMessage.set(resp.message || 'Error al guardar producto');

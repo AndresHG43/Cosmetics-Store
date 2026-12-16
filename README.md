@@ -5,7 +5,7 @@
 1. **Environment & configuration files**:
    - Copy `.env.docker.example` to `.env` (and `.env.example` if needed) and fill in the database credentials (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`):
      ```bash
-     cp .env.docker.example .env
+     cp .env.example .env
      ```
      - It's recommended that the root password variable be different from that of the read user.
    - Copy `application.example.yaml` to `application.yaml` in `cosmetic/src/main/resources/` and replace the username/password fields with your `POSTGRES_READ_USER` and `POSTGRES_READ_PASSWORD` values if running locally outside Docker.
@@ -42,7 +42,7 @@
 1. **Environment & configuration files**:
    - Copy `.env.docker.example` to `.env` (and `.env.example` if needed) and fill in the database credentials (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`):
      ```cmd
-     copy .env.docker.example .env
+     copy .env.example .env
      ```
      - It's recommended that the root password variable be different from that of the read user.
    - Copy `application.example.yaml` to `application.yaml` in `cosmetic/src/main/resources/` and replace the username/password fields with your `POSTGRES_READ_USER` and `POSTGRES_READ_PASSWORD` values if running locally outside Docker.

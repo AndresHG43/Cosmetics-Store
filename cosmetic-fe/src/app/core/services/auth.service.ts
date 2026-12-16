@@ -1,4 +1,4 @@
-import { Injectable, signal, computed } from '@angular/core';
+import { Injectable, signal, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -55,7 +55,7 @@ export class AuthService {
     return roles.includes('ADMIN') || roles.includes('ROOT');
   });
 
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   login(credentials: AuthLoginRequest): Observable<ApiResponse<AuthResponse>> {
     return this.http.post<ApiResponse<AuthResponse>>(`${this.baseUrl}/login`, credentials).pipe(

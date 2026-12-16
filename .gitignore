@@ -25,6 +25,7 @@ application.yaml
 private.key
 public.key
 openspec
+.codex
 openSpecInstall.md
 .agents
 *.tar

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -10,7 +10,7 @@ import { ApiResponse, PageResponse, PageParams, Product, StockResponse } from '.
 export class ProductService {
   private readonly baseUrl = `${environment.apiUrl}/product`;
 
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getAll(params?: PageParams): Observable<ApiResponse<PageResponse<Product>>> {
     let httpParams = new HttpParams()

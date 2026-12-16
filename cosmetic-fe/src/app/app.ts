@@ -1,12 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ConfirmDialogComponent } from './shared/ui/confirm-dialog.component';
+import { ToastContainerComponent } from './shared/ui/toast-container.component';
 
-@Component({
-  imports: [RouterOutlet],
-  selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
-})
-export class App {
-  protected readonly title = signal('cosmetic-fe');
-}
+@Component({ imports: [RouterOutlet, ConfirmDialogComponent, ToastContainerComponent], selector: 'app-root', templateUrl: './app.html' })
+export class App {}

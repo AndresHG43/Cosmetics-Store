@@ -1,5 +1,7 @@
+import { ConfirmationService } from '../../core/services/confirmation.service';
+import { ToastService } from '../../core/services/toast.service';
+import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -7,19 +9,18 @@ import { Product } from '../../core/models/api.models';
 
 @Component({
   selector: 'app-product-detail',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink, DecimalPipe],
   template: `
     <div class="max-w-3xl mx-auto space-y-6">
       <div class="flex items-center justify-between">
-        <a routerLink="/products" class="text-sm text-[#7E726B] hover:text-[#362D29]">
+        <a routerLink="/products" class="text-sm text-boutique-muted hover:text-boutique-text">
           &larr; Volver al catálogo
         </a>
         @if (product() && (authService.hasPermission('products', 'update') || authService.hasPermission('products', 'delete'))) {
           <div class="flex items-center gap-2">
             @if (authService.hasPermission('products', 'update')) {
               <a [routerLink]="['/products/edit', product()?.id]"
-                 class="px-3.5 py-1.5 bg-white border border-[#E8E2DC] text-xs font-medium text-[#362D29] hover:bg-[#FAF8F6] rounded-lg transition-colors">
+                 class="px-3.5 py-1.5 bg-white border border-boutique-border text-xs font-medium text-boutique-text hover:bg-boutique-surface-muted rounded-lg transition-colors">
                 Editar
               </a>
             }
@@ -34,37 +35,37 @@ import { Product } from '../../core/models/api.models';
       </div>
 
       @if (isLoading()) {
-        <div class="bg-white rounded-xl border border-[#E8E2DC] p-12 text-center text-[#7E726B]">
+        <div class="card p-12 text-center text-boutique-muted">
           Cargando detalle del producto...
         </div>
       } @else if (product()) {
-        <div class="bg-white rounded-xl border border-[#E8E2DC] shadow-xs overflow-hidden">
-          <div class="p-6 md:p-8 border-b border-[#E8E2DC] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FAF8F6]">
+        <div class="card overflow-hidden">
+          <div class="p-6 md:p-8 border-b border-boutique-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-boutique-surface-muted">
             <div>
-              <span class="text-xs font-mono text-[#7E726B]">#{{ product()?.id }}</span>
-              <h2 class="text-2xl font-serif font-bold text-[#A52A2A] mt-1">{{ product()?.name }}</h2>
+              <span class="text-xs font-mono text-boutique-muted">#{{ product()?.id }}</span>
+              <h2 class="text-2xl font-serif font-bold text-boutique-primary mt-1">{{ product()?.name }}</h2>
             </div>
             <div class="text-right">
-              <p class="text-xs text-[#7E726B] uppercase font-semibold">Precio al Público</p>
-              <p class="text-3xl font-serif font-bold text-[#362D29]">\${{ product()?.price | number:'1.2-2' }}</p>
+              <p class="text-xs text-boutique-muted uppercase font-semibold">Precio al Público</p>
+              <p class="text-3xl font-serif font-bold text-boutique-text">\${{ product()?.price | number:'1.2-2' }}</p>
             </div>
           </div>
 
           <div class="p-6 md:p-8 space-y-6">
             <div>
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-[#7E726B] mb-2">Descripción</h3>
-              <p class="text-sm text-[#362D29] leading-relaxed">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-boutique-muted mb-2">Descripción</h3>
+              <p class="text-sm text-boutique-text leading-relaxed">
                 {{ product()?.description || 'Sin descripción disponible.' }}
               </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-[#E8E2DC]">
-              <div class="bg-[#FAF8F6] p-4 rounded-lg">
-                <p class="text-xs text-[#7E726B] uppercase font-semibold">Existencias en Bodega</p>
-                <p class="text-xl font-bold text-[#362D29] mt-1">{{ product()?.stock || 0 }} unidades</p>
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-boutique-border">
+              <div class="bg-boutique-surface-muted p-4 rounded-lg">
+                <p class="text-xs text-boutique-muted uppercase font-semibold">Existencias en Bodega</p>
+                <p class="text-xl font-bold text-boutique-text mt-1">{{ product()?.stock || 0 }} unidades</p>
               </div>
-              <div class="bg-[#FAF8F6] p-4 rounded-lg">
-                <p class="text-xs text-[#7E726B] uppercase font-semibold">Estado del Producto</p>
+              <div class="bg-boutique-surface-muted p-4 rounded-lg">
+                <p class="text-xs text-boutique-muted uppercase font-semibold">Estado del Producto</p>
                 <p class="text-xl font-bold text-emerald-700 mt-1">Activo</p>
               </div>
             </div>
@@ -75,6 +76,8 @@ import { Product } from '../../core/models/api.models';
   `
 })
 export class ProductDetailComponent implements OnInit {
+  private readonly confirmation = inject(ConfirmationService);
+  private readonly toastService = inject(ToastService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private productService = inject(ProductService);
@@ -113,22 +116,23 @@ export class ProductDetailComponent implements OnInit {
     }
   }
 
-  onDelete(): void {
+  async onDelete(): Promise<void> {
     const prod = this.product();
     if (!prod || !prod.id) return;
 
-    const confirmed = window.confirm(`¿Estás seguro de que deseas eliminar el producto "${prod.name}" (#${prod.id})?`);
+    const confirmed = await this.confirmation.confirm('Confirmar', `¿Estás seguro de que deseas eliminar el producto "${prod.name}" (#${prod.id})?`);
     if (confirmed) {
       this.productService.delete(prod.id).subscribe({
         next: (resp) => {
           if (resp.success) {
+            this.toastService.success('Registro eliminado correctamente.');
             this.router.navigate(['/products']);
           } else {
-            alert(resp.message || 'No se pudo eliminar el producto.');
+            this.toastService.error(resp.message || 'No se pudo eliminar el producto.');
           }
         },
         error: (err) => {
-          alert(err.error?.message || 'Error al conectar con el servidor.');
+          this.toastService.error(err.error?.message || 'Error al conectar con el servidor.');
         }
       });
     }

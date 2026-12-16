@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -11,7 +11,7 @@ export class EntryService {
   private readonly baseUrl = `${environment.apiUrl}/entry`;
   private readonly statusUrl = `${environment.apiUrl}/entry-status`;
 
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getAll(params?: PageParams): Observable<ApiResponse<PageResponse<Entry>>> {
     const httpParams = new HttpParams()

@@ -1,5 +1,7 @@
+import { statusLabel } from '../../shared/ui/status-labels';
+import { ToastService } from '../../core/services/toast.service';
+import { IconComponent } from '../../shared/ui/icon.component';
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -8,79 +10,80 @@ import { SaleService } from '../../core/services/sale.service';
 import { ProductService } from '../../core/services/product.service';
 import { Product, StatusEntity, SaleCreateRequest } from '../../core/models/api.models';
 
+type SaleFormDetail = { productId: string | number | null; quantity: number | null; priceSale: number | null };
+
 @Component({
   selector: 'app-sale-form',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent],
   template: `
     <div class="max-w-4xl mx-auto space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-2xl font-serif font-bold text-[#A52A2A]">Nueva Venta</h2>
-          <p class="text-sm text-[#7E726B]">Registra una orden de venta o pedido de mostrador</p>
+          <h2 class="text-2xl font-serif font-bold text-boutique-primary">Nueva Venta</h2>
+          <p class="text-sm text-boutique-muted">Registra una orden de venta o pedido de mostrador</p>
         </div>
-        <a routerLink="/sales" class="text-sm text-[#7E726B] hover:text-[#362D29]">
+        <a routerLink="/sales" class="text-sm text-boutique-muted hover:text-boutique-text">
           &larr; Volver
         </a>
       </div>
 
-      <div class="bg-white rounded-xl border border-[#E8E2DC] shadow-xs p-6 md:p-8">
+      <div class="card p-6 md:p-8">
         @if (errorMessage()) {
-          <div class="mb-6 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+            <div role="alert" class="mb-6 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
             {{ errorMessage() }}
           </div>
         }
 
         <form [formGroup]="saleForm" (ngSubmit)="onSubmit()" class="space-y-6">
           <!-- Header controls: Date, Status -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-[#FAF8F6] rounded-xl border border-[#E8E2DC]">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-boutique-surface-muted rounded-xl border border-boutique-border">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="field-date-1">
                 Fecha de Venta (Opcional)
               </label>
-              <input
+              <input id="field-date-1"
                 type="datetime-local"
                 formControlName="date"
-                class="w-full px-3 py-2 rounded-lg border border-[#E8E2DC] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                class="w-full px-3 py-2 rounded-lg border border-boutique-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
               />
-              <p class="text-[11px] text-[#7E726B] mt-1">Si está vacío y el estado es PENDING DELIVERY o DONE, se autoasigna la fecha actual.</p>
+              <p class="text-[11px] text-boutique-muted mt-1">Si está vacío y el estado es PENDING DELIVERY o DONE, se autoasigna la fecha actual.</p>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="sale-status">
                 Estado de la Venta *
               </label>
-              <select
+              <select id="sale-status"
                 formControlName="statusId"
-                class="w-full px-3 py-2 rounded-lg border border-[#E8E2DC] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                class="w-full px-3 py-2 rounded-lg border border-boutique-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
               >
                 @for (st of statuses(); track st.id) {
-                  <option [value]="st.id">{{ st.status }}</option>
+                  <option [value]="st.id">{{ statusLabel(st.status) }}</option>
                 }
                 @if (statuses().length === 0) {
-                  <option [value]="1">IN PROGRESS</option>
-                  <option [value]="2">PENDING DELIVERY</option>
-                  <option [value]="3">DONE</option>
+                  <option [value]="1">En progreso</option>
+                  <option [value]="2">Pendiente de entrega</option>
+                  <option [value]="3">Completada</option>
                 }
               </select>
-              <p class="text-[11px] text-[#7E726B] mt-1">Define el ciclo de entrega y confirmación de la venta.</p>
+              <p class="text-[11px] text-boutique-muted mt-1">Define el ciclo de entrega y confirmación de la venta.</p>
             </div>
           </div>
 
           <!-- Items list -->
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-sm font-semibold uppercase tracking-wider text-[#7E726B]">
+              <h3 class="text-sm font-semibold uppercase tracking-wider text-boutique-muted">
                 Detalle de Productos a Vender
               </h3>
               <button type="button" (click)="addItem()"
-                      class="text-xs text-[#A52A2A] hover:underline font-semibold cursor-pointer">
+                      class="text-xs text-boutique-primary hover:underline font-semibold cursor-pointer">
                 + Añadir Producto
               </button>
             </div>
 
             <!-- Column headers for desktop -->
-            <div class="hidden sm:grid grid-cols-12 gap-3 px-3 py-1.5 text-xs uppercase font-semibold text-[#7E726B]">
+            <div class="hidden sm:grid grid-cols-12 gap-3 px-3 py-1.5 text-xs uppercase font-semibold text-boutique-muted">
               <div class="col-span-6">Producto</div>
               <div class="col-span-3">Cantidad</div>
               <div class="col-span-2">Precio de Venta ($)</div>
@@ -89,11 +92,11 @@ import { Product, StatusEntity, SaleCreateRequest } from '../../core/models/api.
 
             <div formArrayName="details" class="space-y-3">
               @for (item of details.controls; track $index; let i = $index) {
-                <div [formGroupName]="i" class="p-3 bg-[#FAF8F6] rounded-lg border border-[#E8E2DC] space-y-2 sm:space-y-0 sm:grid sm:grid-cols-12 sm:gap-3 sm:items-center">
+                <div [formGroupName]="i" class="p-3 bg-boutique-surface-muted rounded-lg border border-boutique-border space-y-2 sm:space-y-0 sm:grid sm:grid-cols-12 sm:gap-3 sm:items-center">
                   <div class="sm:col-span-6">
-                    <label class="block sm:hidden text-xs font-semibold text-[#7E726B] mb-1">Producto</label>
-                    <select formControlName="productId" (change)="onProductChange(i)"
-                            class="w-full px-3 py-2 rounded-lg border border-[#E8E2DC] bg-white text-sm">
+                    <label class="block sm:hidden text-xs font-semibold text-boutique-muted mb-1" [for]="'sale-product-' + i">Producto</label>
+                    <select [id]="'sale-product-' + i" formControlName="productId" (change)="onProductChange(i)"
+                            class="w-full px-3 py-2 rounded-lg border border-boutique-border bg-white text-sm">
                       <option value="" disabled>Selecciona producto</option>
                       @for (p of availableProducts(); track p.id) {
                         <option [value]="p.id">{{ p.name }} (Stock: {{ p.stock || 0 }})</option>
@@ -101,18 +104,18 @@ import { Product, StatusEntity, SaleCreateRequest } from '../../core/models/api.
                     </select>
                   </div>
                   <div class="sm:col-span-3">
-                    <label class="block sm:hidden text-xs font-semibold text-[#7E726B] mb-1">Cantidad</label>
-                    <input type="number" formControlName="quantity" placeholder="Cant." min="1"
-                           class="w-full px-3 py-2 rounded-lg border border-[#E8E2DC] bg-white text-sm" />
+                    <label class="block sm:hidden text-xs font-semibold text-boutique-muted mb-1" [for]="'sale-quantity-' + i">Cantidad</label>
+                    <input [id]="'sale-quantity-' + i" type="number" formControlName="quantity" placeholder="Cant." min="1"
+                           class="w-full px-3 py-2 rounded-lg border border-boutique-border bg-white text-sm" />
                   </div>
                   <div class="sm:col-span-2">
-                    <label class="block sm:hidden text-xs font-semibold text-[#7E726B] mb-1">Precio de Venta ($)</label>
-                    <input type="number" step="0.01" formControlName="priceSale" placeholder="Precio" min="0.01"
-                           class="w-full px-3 py-2 rounded-lg border border-[#E8E2DC] bg-white text-sm" />
+                    <label class="block sm:hidden text-xs font-semibold text-boutique-muted mb-1" [for]="'sale-price-' + i">Precio de Venta ($)</label>
+                    <input [id]="'sale-price-' + i" type="number" step="0.01" formControlName="priceSale" placeholder="Precio" min="0.01"
+                           class="w-full px-3 py-2 rounded-lg border border-boutique-border bg-white text-sm" />
                   </div>
                   <div class="sm:col-span-1 text-right sm:text-center">
-                    <button type="button" (click)="removeItem(i)" class="text-rose-600 hover:text-rose-800 p-2 cursor-pointer font-bold" title="Eliminar fila">
-                      ✕
+                    <button type="button" (click)="removeItem(i)" class="text-rose-600 hover:text-rose-800 p-2 cursor-pointer font-bold" title="Eliminar fila" aria-label="Quitar producto de la fila">
+                      <app-icon name="x" />
                     </button>
                   </div>
                 </div>
@@ -120,14 +123,14 @@ import { Product, StatusEntity, SaleCreateRequest } from '../../core/models/api.
             </div>
           </div>
 
-          <div class="pt-4 border-t border-[#E8E2DC] flex items-center justify-end gap-3">
-            <a routerLink="/sales" class="px-5 py-2.5 text-sm font-medium text-[#7E726B] hover:text-[#362D29]">
+          <div class="pt-4 border-t border-boutique-border flex items-center justify-end gap-3">
+            <a routerLink="/sales" class="px-5 py-2.5 text-sm font-medium text-boutique-muted hover:text-boutique-text">
               Cancelar
             </a>
             <button
               type="submit"
-              [disabled]="saleForm.invalid || isSubmitting()"
-              class="px-6 py-2.5 bg-[#A52A2A] hover:bg-[#8B2323] text-white text-sm font-medium rounded-lg shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+              [disabled]="isSubmitting()"
+              class="px-6 py-2.5 btn btn-primary text-white text-sm font-medium rounded-lg shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
             >
               @if (isSubmitting()) { Procesando... } @else { Registrar Venta }
             </button>
@@ -138,6 +141,8 @@ import { Product, StatusEntity, SaleCreateRequest } from '../../core/models/api.
   `
 })
 export class SaleFormComponent implements OnInit {
+  readonly statusLabel = statusLabel;
+  private readonly toastService = inject(ToastService);
   private fb = inject(FormBuilder);
   private saleService = inject(SaleService);
   private productService = inject(ProductService);
@@ -235,6 +240,7 @@ export class SaleFormComponent implements OnInit {
 
   onSubmit(): void {
     if (this.saleForm.invalid) {
+      this.saleForm.markAllAsTouched();
       this.errorMessage.set('Por favor completa todos los campos requeridos correctamente.');
       return;
     }
@@ -252,10 +258,10 @@ export class SaleFormComponent implements OnInit {
     const payload: SaleCreateRequest = {
       date: val.date ? `${val.date}:00.000` : null,
       statusId: Number(val.statusId),
-      details: (val.details as any[]).map(d => ({
-        productId: Number(d.productId),
-        quantity: Number(d.quantity),
-        priceSale: Number(d.priceSale)
+      details: (this.details.getRawValue() as SaleFormDetail[]).map(detail => ({
+        productId: Number(detail.productId),
+        quantity: Number(detail.quantity),
+        priceSale: Number(detail.priceSale)
       }))
     };
 
@@ -263,7 +269,8 @@ export class SaleFormComponent implements OnInit {
       next: (resp) => {
         this.isSubmitting.set(false);
         if (resp.success) {
-          this.router.navigate(['/sales']);
+            this.toastService.success('Venta registrada correctamente.');
+            this.router.navigate(['/sales']);
         } else {
           this.errorMessage.set(resp.message || 'No se pudo registrar la venta.');
         }

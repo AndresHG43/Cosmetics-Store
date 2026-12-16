@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -10,7 +10,7 @@ import { ApiResponse, PageResponse, PageParams, User, UserCreateRequest, UserUpd
 export class UserService {
   private readonly baseUrl = `${environment.apiUrl}/user`;
 
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getAll(params?: PageParams): Observable<ApiResponse<PageResponse<User>>> {
     let httpParams = new HttpParams()
@@ -48,7 +48,7 @@ export class UserService {
 export class RoleService {
   private readonly baseUrl = `${environment.apiUrl}/role`;
 
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getAll(params?: PageParams): Observable<ApiResponse<PageResponse<Role>>> {
     const httpParams = new HttpParams()
@@ -66,7 +66,7 @@ export class RoleService {
 export class UserRoleService {
   private readonly baseUrl = `${environment.apiUrl}/users-role`;
 
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getAll(params?: PageParams): Observable<ApiResponse<PageResponse<UserRole>>> {
     const httpParams = new HttpParams()

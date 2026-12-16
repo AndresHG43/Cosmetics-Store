@@ -1,5 +1,5 @@
+import { ToastService } from '../../core/services/toast.service';
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { UserService, RoleService } from '../../core/services/admin.service';
@@ -7,33 +7,32 @@ import { Role, UserCreateRequest, UserUpdateRequest } from '../../core/models/ap
 
 @Component({
   selector: 'app-user-form',
-  standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   template: `
     <div class="max-w-2xl mx-auto space-y-6">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-2xl font-serif font-bold text-[#A52A2A]">
+          <h2 class="text-2xl font-serif font-bold text-boutique-primary">
             {{ isEditMode() ? 'Editar Usuario #' + userId() : 'Registrar Nuevo Usuario' }}
           </h2>
-          <p class="text-sm text-[#7E726B]">
+          <p class="text-sm text-boutique-muted">
             {{ isEditMode() ? 'Actualiza los datos personales del usuario' : 'Crea una nueva cuenta de acceso al sistema' }}
           </p>
         </div>
-        <a routerLink="/users" class="text-sm text-[#7E726B] hover:text-[#362D29]">
+        <a routerLink="/users" class="text-sm text-boutique-muted hover:text-boutique-text">
           &larr; Volver a usuarios
         </a>
       </div>
 
-      <div class="bg-white rounded-xl border border-[#E8E2DC] shadow-xs p-6 md:p-8">
+      <div class="card p-6 md:p-8">
         @if (isLoading()) {
-          <div class="py-12 text-center text-[#7E726B]">
-            <span class="inline-block w-6 h-6 border-2 border-[#A52A2A] border-t-transparent rounded-full animate-spin mb-2"></span>
+          <div class="py-12 text-center text-boutique-muted" aria-busy="true" role="status">
+            <span class="inline-block w-6 h-6 border-2 border-boutique-primary border-t-transparent rounded-full animate-spin mb-2"></span>
             <p>Cargando información del usuario...</p>
           </div>
         } @else {
           @if (errorMessage()) {
-            <div class="mb-6 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+            <div role="alert" class="mb-6 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
               {{ errorMessage() }}
             </div>
           }
@@ -41,67 +40,67 @@ import { Role, UserCreateRequest, UserUpdateRequest } from '../../core/models/ap
           <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="space-y-5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="field-name-1">
                   Nombre *
                 </label>
-                <input
+                <input id="field-name-1"
                   type="text"
                   formControlName="name"
                   placeholder="Ej. Juan"
-                  class="w-full px-4 py-2.5 rounded-lg border border-[#E8E2DC] bg-[#FAF8F6] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                  class="w-full px-4 py-2.5 rounded-lg border border-boutique-border bg-boutique-surface-muted text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="field-lastname-2">
                   Apellido *
                 </label>
-                <input
+                <input id="field-lastname-2"
                   type="text"
                   formControlName="lastname"
                   placeholder="Ej. Pérez"
-                  class="w-full px-4 py-2.5 rounded-lg border border-[#E8E2DC] bg-[#FAF8F6] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                  class="w-full px-4 py-2.5 rounded-lg border border-boutique-border bg-boutique-surface-muted text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
                 />
               </div>
             </div>
 
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="field-email-3">
                 Correo Electrónico *
               </label>
-              <input
+              <input id="field-email-3"
                 type="email"
                 formControlName="email"
                 placeholder="usuario@gmail.com"
-                class="w-full px-4 py-2.5 rounded-lg border border-[#E8E2DC] bg-[#FAF8F6] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                class="w-full px-4 py-2.5 rounded-lg border border-boutique-border bg-boutique-surface-muted text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
               />
             </div>
 
             @if (!isEditMode()) {
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-1.5">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-1.5" for="field-password-4">
                   Contraseña *
                 </label>
-                <input
+                <input id="field-password-4"
                   type="password"
                   formControlName="password"
                   placeholder="Mínimo 6 caracteres"
-                  class="w-full px-4 py-2.5 rounded-lg border border-[#E8E2DC] bg-[#FAF8F6] text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A52A2A]/20 focus:border-[#A52A2A]"
+                  class="w-full px-4 py-2.5 rounded-lg border border-boutique-border bg-boutique-surface-muted text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-primary/20 focus:border-boutique-primary"
                 />
               </div>
 
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-[#362D29] mb-2">
+                <p class="block text-xs font-semibold uppercase tracking-wider text-boutique-text mb-2">
                   Roles Asignados
-                </label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-[#FAF8F6] rounded-lg border border-[#E8E2DC]">
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-boutique-surface-muted rounded-lg border border-boutique-border">
                   @for (role of availableRoles(); track role.id) {
-                    <label class="inline-flex items-center gap-2 text-sm text-[#362D29] cursor-pointer">
+                    <label class="inline-flex items-center gap-2 text-sm text-boutique-text cursor-pointer">
                       <input
                         type="checkbox"
                         [checked]="isRoleSelected(role.id!)"
                         (change)="toggleRole(role.id!, $event)"
-                        class="w-4 h-4 text-[#A52A2A] rounded border-[#E8E2DC] focus:ring-[#A52A2A]"
+                        class="w-4 h-4 text-boutique-primary rounded border-boutique-border focus:ring-boutique-primary"
                       />
                       <span>{{ role.name }}</span>
                     </label>
@@ -110,14 +109,14 @@ import { Role, UserCreateRequest, UserUpdateRequest } from '../../core/models/ap
               </div>
             }
 
-            <div class="pt-4 border-t border-[#E8E2DC] flex items-center justify-end gap-3">
-              <a routerLink="/users" class="px-5 py-2.5 text-sm font-medium text-[#7E726B] hover:text-[#362D29]">
+            <div class="pt-4 border-t border-boutique-border flex items-center justify-end gap-3">
+              <a routerLink="/users" class="px-5 py-2.5 text-sm font-medium text-boutique-muted hover:text-boutique-text">
                 Cancelar
               </a>
               <button
                 type="submit"
-                [disabled]="userForm.invalid || isSubmitting()"
-                class="px-6 py-2.5 bg-[#A52A2A] hover:bg-[#8B2323] text-white text-sm font-medium rounded-lg shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+                [disabled]="isSubmitting()"
+                class="px-6 py-2.5 btn btn-primary text-white text-sm font-medium rounded-lg shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
               >
                 @if (isSubmitting()) {
                   Guardando...
@@ -133,6 +132,7 @@ import { Role, UserCreateRequest, UserUpdateRequest } from '../../core/models/ap
   `
 })
 export class UserFormComponent implements OnInit {
+  private readonly toastService = inject(ToastService);
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
   private roleService = inject(RoleService);
@@ -215,7 +215,7 @@ export class UserFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.userForm.invalid) return;
+    if (this.userForm.invalid) { this.userForm.markAllAsTouched(); this.errorMessage.set('Revisa los campos obligatorios y corrige los errores indicados.'); return; }
 
     this.isSubmitting.set(true);
     this.errorMessage.set(null);
@@ -233,6 +233,7 @@ export class UserFormComponent implements OnInit {
         next: (resp) => {
           this.isSubmitting.set(false);
           if (resp.success) {
+            this.toastService.success('Usuario guardado correctamente.');
             this.router.navigate(['/users']);
           } else {
             this.errorMessage.set(resp.message || 'Error al actualizar usuario');
@@ -256,6 +257,7 @@ export class UserFormComponent implements OnInit {
         next: (resp) => {
           this.isSubmitting.set(false);
           if (resp.success) {
+            this.toastService.success('Usuario guardado correctamente.');
             this.router.navigate(['/users']);
           } else {
             this.errorMessage.set(resp.message || 'Error al crear usuario');
